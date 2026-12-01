@@ -2,17 +2,14 @@
 name: Team CI
 
 on:
-  # Trigger 1: Push to main
   push:
     branches:
       - main
 
-  # Trigger 2: Pull Request
   pull_request:
     branches:
       - main
 
-  # Trigger 3: Manual execution
   workflow_dispatch:
 
 permissions:
@@ -25,6 +22,7 @@ env:
   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
+  # JOB 1: PROD - run on Chromium, Firefox and WebKit
   test:
     name: test (${{ matrix.browser }})
     runs-on: ubuntu-latest
@@ -38,31 +36,25 @@ jobs:
           - webkit
 
     steps:
-      # 1. Checkout repository
       - name: Checkout source code
         uses: actions/checkout@v4
 
-      # 2. Setup Python
       - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
 
-      # 3. Install Python dependencies
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      # 4. Install Playwright browser
       - name: Install browser
         run: playwright install --with-deps ${{ matrix.browser }}
 
-      # 5. Start Toolshop, seed database and wait for services
-      - name: Start Toolshop
+      - name: Start Toolshop PROD
         run: bash toolshop/start.sh
 
-      # 6. Run the FULL test suite
-      - name: Run all tests
+      - name: Run all tests on PROD
         run: >
           pytest
           --browser=${{ matrix.browser }}
@@ -73,13 +65,63 @@ jobs:
           --html=report.html
           --self-contained-html
 
-      # 7. Upload report and trace
-      - name: Upload report and traces
+      - name: Upload PROD reports and traces
         uses: actions/upload-artifact@v4
         if: always()
         with:
           name: test-results-${{ matrix.browser }}
           path: |
             report.html
+            test-results/
+          retention-days: 7
+
+  # JOB 2: BUGGY - failures are expected
+  buggy:
+    name: BUGGY regression (expected failures)
+    runs-on: ubuntu-latest
+
+    # BUGGY failures must not fail the entire workflow.
+    continue-on-error: true
+
+    env:
+      SPRINT: sprint5-with-bugs
+      ROUTE_PREFIX: /#
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Chromium
+        run: playwright install --with-deps chromium
+
+      - name: Start Toolshop BUGGY
+        run: bash toolshop/start.sh
+
+      - name: Run full test suite on BUGGY
+        run: >
+          pytest
+          --browser=chromium
+          -n 2
+          --tracing=retain-on-failure
+          --screenshot=only-on-failure
+          --html=buggy-report.html
+          --self-contained-html
+
+      - name: Upload BUGGY reports and traces
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-buggy
+          path: |
+            buggy-report.html
             test-results/
           retention-days: 7
