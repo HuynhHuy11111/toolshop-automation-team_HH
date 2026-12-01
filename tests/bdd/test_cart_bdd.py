@@ -96,9 +96,10 @@ def add_product_to_cart(product_page, quantity):
     cart = product_page.go_to_cart()
 
     return {
-        "cart": cart,
-        "unit_price": unit_price,
-    }
+    "cart": cart,
+    "unit_price": unit_price,
+    "quantity": quantity,
+}
 
 
 # ==========================================================
@@ -171,16 +172,20 @@ def verify_cart_total(cart_context):
     # Wait for total
     expect(cart.total).to_be_visible()
 
-    # Calculate expected total
-    line_prices = cart.line_totals()
+    # Get independent expected values
+    unit_price = cart_context["unit_price"]
+    quantity = cart_context["quantity"]
 
-    assert line_prices, "Cart has no product lines"
+    # Calculate expected total independently
+    expected_total = unit_price * quantity
 
-    expected_total = sum(line_prices)
-
+    # Get actual total displayed by the application
     actual_total = cart.total_value()
 
     assert actual_total == pytest.approx(
         expected_total,
         abs=0.01
+    ), (
+        f"Cart total mismatch: expected {expected_total:.2f}, "
+        f"but got {actual_total:.2f}"
     )
