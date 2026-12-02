@@ -2,13 +2,15 @@
 """
 Sprint 2 - Additional UI Tests.
 
-Six additional tests:
+Eight additional tests:
 1. Search hammer products.
 2. Product details are displayed.
 3. Product quantity can be changed.
-4. Cart displays the added product.
-5. Authenticated account page is accessible.
-6. Contact form fields are available.
+4. Price slider filters products by maximum price.
+5. Cart displays the added product.
+6. Authenticated account page is accessible.
+7. Contact form fields are available.
+8. Contact form can attach a TXT file.
 
 Run:
     pytest tests/ui/test_sprint2.py -vv
@@ -98,7 +100,97 @@ def test_ui_product_quantity_can_be_changed(page):
 
 
 # ---------------------------------------------------------
-# GROUP 3: SHOPPING CART
+# GROUP 3: PRICE FILTER
+# ---------------------------------------------------------
+
+def test_ui_price_slider_filters_products_by_maximum_price(page):
+    """
+    Goal: Verify maximum price slider filters products correctly.
+
+    Precondition: Initial product list contains products above $20.
+
+    Expected:
+    - Maximum price slider changes to 20.
+    - Products exceeding $20 are excluded.
+    - All displayed products have prices <= $20.
+    """
+
+    home = HomePage(page).open()
+
+    # Wait for initial product list
+    expect(home.product_names.first).to_be_visible(
+        timeout=20000
+    )
+
+    # Capture initial product prices
+    initial_prices = home.prices()
+
+    assert initial_prices, "Initial product list is empty"
+
+    # Ensure the test exercises actual price filtering
+    target_price = 20
+
+    assert any(
+        price > target_price
+        for price in initial_prices
+    ), "Initial products do not exercise the price filter"
+
+    # Set maximum price to $20
+    home.set_max_price(target_price)
+
+    # Verify slider value
+    expect(home.price_slider_max).to_have_attribute(
+        "aria-valuenow",
+        str(target_price)
+    )
+
+    # Wait until the filtered products are displayed
+    page.wait_for_function(
+        """
+        maxPrice => {
+            const elements = [
+                ...document.querySelectorAll(
+                    '[data-test="product-price"]'
+                )
+            ];
+
+            if (!elements.length) {
+                return false;
+            }
+
+            const prices = elements.map(el =>
+                Number(
+                    el.textContent.replace('$', '').trim()
+                )
+            );
+
+            return prices.every(
+                price =>
+                    Number.isFinite(price) &&
+                    price <= maxPrice
+            );
+        }
+        """,
+        arg=target_price,
+        timeout=15000
+    )
+
+    # Verify final product prices
+    filtered_prices = home.prices()
+
+    assert filtered_prices, "No filtered products found"
+
+    assert all(
+        price <= target_price
+        for price in filtered_prices
+    ), (
+        f"Products exceed maximum price "
+        f"${target_price}: {filtered_prices}"
+    )
+
+
+# ---------------------------------------------------------
+# GROUP 4: SHOPPING CART
 # ---------------------------------------------------------
 
 def test_ui_cart_displays_added_product(page):
@@ -131,7 +223,7 @@ def test_ui_cart_displays_added_product(page):
 
 
 # ---------------------------------------------------------
-# GROUP 4: AUTHENTICATION AND ACCOUNT
+# GROUP 5: AUTHENTICATION AND ACCOUNT
 # ---------------------------------------------------------
 
 def test_ui_authenticated_user_can_open_account(logged_in_page):
@@ -149,7 +241,7 @@ def test_ui_authenticated_user_can_open_account(logged_in_page):
 
 
 # ---------------------------------------------------------
-# GROUP 5: CONTACT FORM
+# GROUP 6: CONTACT FORM
 # ---------------------------------------------------------
 
 def test_ui_contact_form_fields_are_available(page):
@@ -180,4 +272,53 @@ def test_ui_contact_form_fields_are_available(page):
     expect(contact.email).to_have_value("sprint2@example.com")
     expect(contact.message).to_have_value(
         "Testing contact form in Sprint 2"
+    )
+
+
+# ---------------------------------------------------------
+# GROUP 7: FILE UPLOAD
+# ---------------------------------------------------------
+
+@pytest.mark.regression
+def test_ui_contact_form_can_attach_txt_file(page, tmp_path):
+    """
+    Goal: Verify a TXT file can be attached to the contact form.
+    Precondition: Contact form supports TXT file attachments.
+    Expected: The selected file is available in the attachment input.
+    """
+
+    contact = ContactPage(page).open()
+
+    # Create a temporary TXT file
+    file_path = tmp_path / "sample.txt"
+
+    file_path.write_text(
+        "Toolshop upload test",
+        encoding="utf-8"
+    )
+
+    # Verify supported file format
+    expect(contact.attachment).to_have_attribute(
+        "accept", ".txt"
+    )
+
+    # Attach the file using Page Object
+    contact.attach(str(file_path))
+
+    # Verify exactly one file was selected
+    file_count = contact.attachment.evaluate(
+        "(input) => input.files.length"
+    )
+
+    assert file_count == 1, (
+        f"Expected 1 attached file, got {file_count}"
+    )
+
+    # Verify selected file name
+    file_name = contact.attachment.evaluate(
+        "(input) => input.files[0].name"
+    )
+
+    assert file_name == "sample.txt", (
+        f"Unexpected attached file: {file_name}"
     )
