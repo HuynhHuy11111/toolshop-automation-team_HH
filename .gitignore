@@ -7,3 +7,9 @@ playwright-report/
 report*.html
 .env
 .vscode/mcp.json
+
+# Local test reports
+/reports/
+
+# Local VS Code settings
+.vscode/
