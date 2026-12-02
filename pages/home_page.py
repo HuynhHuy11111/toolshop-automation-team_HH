@@ -49,6 +49,14 @@ class HomePage(BasePage):
         self.price_slider_min = page.get_by_role("slider").nth(0)
         self.price_slider_max = page.get_by_role("slider").nth(1)
 
+        # ==========================================
+        # FOOTER GITHUB LINK
+        # ==========================================
+        self.footer_github = page.locator("footer").get_by_role(
+            "link",
+            name=re.compile(r"^GitHub")
+        )
+
     # ==============================================
     # OPEN HOME PAGE
     # ==============================================
@@ -162,3 +170,14 @@ class HomePage(BasePage):
             slider.press(key)
 
         return self
+
+    # ==============================================
+    # OPEN GITHUB IN NEW TAB
+    # ==============================================
+    def open_github_in_new_tab(self):
+        """Open the footer GitHub link in a new browser tab."""
+
+        with self.page.expect_popup() as popup_info:
+            self.footer_github.click()
+
+        return popup_info.value
