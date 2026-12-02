@@ -127,11 +127,13 @@ toolshop-automation-team_HH/
 | Search hammer | Only matching products are displayed |
 | Product details | Correct product information is displayed |
 | Change product quantity | Quantity is updated |
+| Price slider | Products exceeding the maximum price are excluded |
 | Display shopping cart | Added product is visible |
 | Authenticated account access | User can open My Account |
 | Contact form fields | All required fields are available |
+| Contact form file upload | TXT attachment is selected successfully |
 
-**Recorded PROD execution:** 24 test items passed on Chromium in 57.77 seconds.
+**Latest local PROD execution:** 26 test items passed on Chromium in 62.99 seconds.
 
 ### 4.4 BUGGY Regression Testing
 
@@ -342,20 +344,21 @@ The development process followed two stages:
 
 ### 9.2 AI Contribution and Review
 
+The team used AI to generate an initial implementation for shopping cart total verification.
+
 | AI-generated content | Issues identified | Human modifications |
 |---|---|---|
-| [Actual AI-generated code/file] | [Actual issue identified] | [Actual correction made] |
-| [Actual AI-generated test] | [Actual weakness or incorrect expectation] | [Actual improvement made] |
-| [Actual AI-generated documentation] | [Actual missing or inaccurate information] | [Actual correction made] |
+| `docs/ai/ai_generated_cart_total.py` | The original implementation only compared the cart total with the sum of displayed line totals. It did not independently verify whether each product line total matched unit price multiplied by quantity. | Added independent line-price verification using `unit_price * quantity`, product and quantity assertions, non-empty checks, and floating-point tolerance. Retained cart grand-total verification. |
 
 ### 9.3 Commit Evidence
 
 | Version | Commit ID | Description |
 |---|---|---|
-| Original AI version | [First commit SHA] | Original AI-generated code, preserved before review |
-| Reviewed version | [Second commit SHA] | Corrected and improved code after human review |
+| Original AI version | `08bc457` | Original AI-generated cart total implementation, preserved before review. |
+| Reviewed version | `b64aaf5` | Human-reviewed and improved BDD assertions and README documentation. |
 
-AI was used as a supporting tool. The team remained responsible for reviewing, validating and understanding the final implementation.
+AI was used as a supporting development tool. The team reviewed, tested, modified and validated the final implementation before accepting it into the project.
+
 
 ## 10. Team Workflow
 
@@ -375,19 +378,3 @@ AI was used as a supporting tool. The team remained responsible for reviewing, v
 **Repository:** https://github.com/HuynhHuy11111/toolshop-automation-team_HH  
 **Testing Framework:** Pytest + Playwright + pytest-bdd  
 **CI Platform:** GitHub Actions
-### 9.2 AI Contribution and Review
-
-The team used AI to generate an initial implementation for shopping cart total verification.
-
-| AI-generated content | Issues identified | Human modifications |
-|---|---|---|
-| `docs/ai/ai_generated_cart_total.py` | The original implementation only compared the cart total with the sum of displayed line totals. It did not independently verify whether each product line total was equal to unit price multiplied by quantity. | Added independent line-price verification using `unit_price * quantity`, product and quantity assertions, non-empty checks, and floating-point tolerance. Retained the cart grand-total verification. |
-
-### 9.3 Commit Evidence
-
-| Version | Commit ID | Description |
-|---|---|---|
-| Original AI version | `08bc457` | Original AI-generated cart total implementation, preserved before review. |
-| Reviewed version | `b64aaf5` | Human-reviewed and improved BDD assertions and README documentation. |
-
-AI was used as a supporting development tool. The team reviewed, tested, modified and validated the final implementation before accepting it into the project.
