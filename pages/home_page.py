@@ -28,6 +28,13 @@ class HomePage(BasePage):
             "search_completed"
         )
 
+        # Header navigation (spec 3.2)
+        self.nav_contact = page.get_by_role(
+            "link",
+            name="Contact",
+            exact=True
+        )
+
         # ==========================================
         # PRODUCT LIST
         # ==========================================
@@ -44,15 +51,40 @@ class HomePage(BasePage):
         )
 
         # ==========================================
+        # PRODUCT FILTERS
+        # ==========================================
+        self.category_filters = page.locator(
+            'input[name="category_id"]'
+        )
+        self.filter_completed = page.get_by_test_id("filter_completed")
+        self.hammer_filter = page.get_by_label(
+            "Hammer",
+           exact=True
+        )
+        # ==========================================
         # PRICE RANGE SLIDER
         # ==========================================
         self.price_slider_min = page.get_by_role("slider").nth(0)
         self.price_slider_max = page.get_by_role("slider").nth(1)
 
         # ==========================================
+        # PAGINATION
+        # ==========================================
+        self.pagination_next = page.get_by_test_id("pagination-next")
+
+        self.pagination_page_1 = page.locator(
+         'button[aria-label="Page-1"]'
+        ).locator("..")
+
+        self.pagination_page_2 = page.locator(
+          'button[aria-label="Page-2"]'
+        ).locator("..")
+        # ==========================================
         # FOOTER GITHUB LINK
         # ==========================================
-        self.footer_github = page.locator("footer").get_by_role(
+        # Use role because the CI Docker version does not have
+        # a data-test attribute on the GitHub footer link.
+        self.footer_github = page.get_by_role(
             "link",
             name=re.compile(r"^GitHub")
         )
@@ -61,11 +93,7 @@ class HomePage(BasePage):
     # OPEN HOME PAGE
     # ==============================================
     def open(self):
-        """Wait until the initial product list API response arrives.
-
-        Prevents the initial product list from overwriting
-        search results due to asynchronous loading.
-        """
+        """Wait until the initial product list API response arrives."""
 
         with self.page.expect_response(
             lambda r: PRODUCT_LIST.search(r.url) is not None
@@ -78,8 +106,11 @@ class HomePage(BasePage):
     # PRODUCT SEARCH
     # ==============================================
     def search(self, keyword: str):
+        """Search products by keyword."""
+
         self.search_box.fill(keyword)
         self.search_button.click()
+
         return self
 
     # ==============================================
@@ -91,6 +122,17 @@ class HomePage(BasePage):
         """
 
         self.sort_select.select_option(value)
+
+        return self
+
+    # ==============================================
+    # FILTER PRODUCTS BY CATEGORY
+    # ==============================================
+    def filter_by_category(self, category: str):
+        """Tick a category checkbox in the sidebar, e.g. "Hammer"."""
+
+        self.page.get_by_label(category, exact=True).check()
+
         return self
 
     # ==============================================
@@ -127,13 +169,32 @@ class HomePage(BasePage):
         ]
 
     # ==============================================
+    # LOWER MAXIMUM PRODUCT PRICE
+    # ==============================================
+    def lower_max_price(self, presses: int) -> list[str]:
+        """Press PageDown on the right slider handle (each press = 20 dollars).
+
+        Every press reloads the product list. Returns the product names of the last response,
+        so the test can wait for the grid to show exactly those products.
+        """
+
+        self.price_slider_max.focus()
+
+        for _ in range(presses):
+            with self.page.expect_response(
+                lambda r: PRODUCT_LIST.search(r.url) is not None
+            ) as last:
+                self.page.keyboard.press("PageDown")
+
+        return [p["name"] for p in last.value.json()["data"]]
+
+    # ==============================================
     # SET MAXIMUM PRODUCT PRICE
     # ==============================================
     def set_max_price(self, value: int):
-        """Change the maximum price using the ngx-slider.
+        """Set maximum price using ArrowLeft/ArrowRight.
 
-        Uses keyboard navigation to update the maximum
-        price and trigger the product filtering.
+        Each arrow press changes the slider by one unit.
         """
 
         slider = self.price_slider_max
@@ -172,12 +233,22 @@ class HomePage(BasePage):
         return self
 
     # ==============================================
+    # GO TO NEXT PAGE
+    # ==============================================
+    def go_to_next_page(self):
+        """Navigate to the next product page."""
+
+        self.pagination_next.click()
+
+        return self
+
+    # ==============================================
     # OPEN GITHUB IN NEW TAB
     # ==============================================
     def open_github_in_new_tab(self):
-        """Open the footer GitHub link in a new browser tab."""
+        """Click the GitHub link in the footer and return the new tab (a Playwright Page)."""
 
-        with self.page.expect_popup() as popup_info:
+        with self.page.context.expect_page() as new_tab:
             self.footer_github.click()
 
-        return popup_info.value
+        return new_tab.value
