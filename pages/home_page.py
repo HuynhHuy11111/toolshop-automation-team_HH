@@ -67,18 +67,20 @@ class HomePage(BasePage):
         self.price_slider_min = page.get_by_role("slider").nth(0)
         self.price_slider_max = page.get_by_role("slider").nth(1)
 
-        # ==========================================
+                # ==========================================
         # PAGINATION
         # ==========================================
-        self.pagination_next = page.get_by_test_id("pagination-next")
+        self.pagination_next = page.get_by_test_id(
+            "pagination-next"
+        )
 
         self.pagination_page_1 = page.locator(
-         'button[aria-label="Page-1"]'
-        ).locator("..")
+            '[aria-label="Page-1"]'
+        ).locator("xpath=..")
 
         self.pagination_page_2 = page.locator(
-          'button[aria-label="Page-2"]'
-        ).locator("..")
+            '[aria-label="Page-2"]'
+        ).locator("xpath=..")
         # ==========================================
         # FOOTER GITHUB LINK
         # ==========================================
@@ -228,8 +230,11 @@ class HomePage(BasePage):
         slider.focus()
 
         for _ in range(abs(current - value)):
-            slider.press(key)
-
+           with self.page.expect_response(
+             lambda r: PRODUCT_LIST.search(r.url) is not None,
+             timeout=15000
+            ):
+             slider.press(key)
         return self
 
     # ==============================================

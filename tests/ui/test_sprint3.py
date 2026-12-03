@@ -7,8 +7,15 @@ from playwright.sync_api import expect
 from pages.home_page import HomePage
 
 
-pytestmark = [pytest.mark.ui, pytest.mark.regression]
+pytestmark = [
+    pytest.mark.ui,
+    pytest.mark.regression,
+]
 
+
+# ==========================================================
+# TEST 1 - FOOTER GITHUB LINK
+# ==========================================================
 
 def test_ui_footer_github_link_opens_in_new_tab(page):
     """
@@ -36,14 +43,20 @@ def test_ui_footer_github_link_opens_in_new_tab(page):
 
     github_page = home.open_github_in_new_tab()
 
-    expect(github_page).to_have_url(
-        "https://github.com/testsmith-io/practice-software-testing"
-    )
+    try:
+        expect(github_page).to_have_url(
+            "https://github.com/testsmith-io/practice-software-testing"
+        )
 
-    expect(home.product_names.first).to_be_visible()
+        expect(home.product_names.first).to_be_visible()
 
-    github_page.close()
+    finally:
+        github_page.close()
 
+
+# ==========================================================
+# TEST 2 - CATEGORY FILTER
+# ==========================================================
 
 def test_ui_category_filter_displays_matching_products(page):
     """
@@ -76,9 +89,9 @@ def test_ui_category_filter_displays_matching_products(page):
 
     expect(home.hammer_filter).to_be_checked()
 
-    expect(home.filter_completed).to_be_visible(
-        timeout=15000
-    )
+    expect(
+        home.filter_completed
+    ).to_be_visible(timeout=15000)
 
     displayed_names = [
         name.strip()
@@ -102,6 +115,10 @@ def test_ui_category_filter_displays_matching_products(page):
     )
 
 
+# ==========================================================
+# TEST 3 - PAGINATION
+# ==========================================================
+
 def test_ui_pagination_next_displays_next_page(page):
     """
     Goal:
@@ -117,29 +134,65 @@ def test_ui_pagination_next_displays_next_page(page):
 
     home = HomePage(page).open()
 
-    expect(home.product_names.first).to_be_visible()
+    # ------------------------------------------------------
+    # STEP 1 - VERIFY INITIAL PAGE
+    # ------------------------------------------------------
 
-    page1_names = home.product_names.all_inner_texts()
+    expect(
+        home.product_names.first
+    ).to_be_visible(timeout=20000)
+
+    page1_names = [
+        name.strip()
+        for name in home.product_names.all_inner_texts()
+    ]
 
     assert page1_names, "Page 1 contains no products"
 
+    # Verify page 1 is active
     expect(
         home.pagination_page_1
-    ).to_have_attribute("class", "page-item active")
+    ).to_have_attribute(
+        "class", "page-item active"
+    )
 
-    expect(home.pagination_next).to_be_enabled()
+    # Verify Next button is enabled
+    expect(
+        home.pagination_next
+    ).to_be_enabled()
+
+    # ------------------------------------------------------
+    # STEP 2 - NAVIGATE TO PAGE 2
+    # ------------------------------------------------------
 
     home.go_to_next_page()
 
+    # ------------------------------------------------------
+    # STEP 3 - VERIFY PAGE 2 IS ACTIVE
+    # ------------------------------------------------------
+
     expect(
         home.pagination_page_2
-    ).to_have_attribute("class", "page-item active")
-
-    expect(home.product_names).not_to_have_text(
-        page1_names
+    ).to_have_attribute(
+        "class", "page-item active",
+        timeout=20000
     )
 
-    page2_names = home.product_names.all_inner_texts()
+    # ------------------------------------------------------
+    # STEP 4 - VERIFY PRODUCT LIST CHANGED
+    # ------------------------------------------------------
+
+    expect(
+        home.product_names
+    ).not_to_have_text(
+        page1_names,
+        timeout=20000
+    )
+
+    page2_names = [
+        name.strip()
+        for name in home.product_names.all_inner_texts()
+    ]
 
     assert page2_names, "Page 2 contains no products"
 
@@ -147,4 +200,10 @@ def test_ui_pagination_next_displays_next_page(page):
         "Pagination did not change the product list"
     )
 
-    expect(home.pagination_next).to_be_enabled()
+    # ------------------------------------------------------
+    # STEP 5 - VERIFY NEXT BUTTON
+    # ------------------------------------------------------
+
+    expect(
+        home.pagination_next
+    ).to_be_enabled()
