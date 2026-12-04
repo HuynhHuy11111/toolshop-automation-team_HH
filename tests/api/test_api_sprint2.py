@@ -46,6 +46,20 @@ SEARCH_CASES = json.loads(
 # ---------------------------------------------------------
 
 def test_api_status_returns_200(api):
+    """
+    Goal:
+        Verify that the Toolshop API status endpoint
+        is available and returns the expected application information.
+
+    Precondition:
+        The API fixture is configured with a reachable
+        Toolshop API base URL.
+
+    Expected:
+        GET /status returns HTTP 200.
+        The response contains the app_name field
+        with the value "Toolshop".
+    """
 
     response = api.get("/status")
 
@@ -61,6 +75,24 @@ def test_api_status_returns_200(api):
 # ---------------------------------------------------------
 
 def test_api_products_returns_valid_json_structure(api):
+    """
+    Goal:
+        Verify that the products API returns valid JSON
+        with the expected pagination and product structure.
+
+    Precondition:
+        The Toolshop API is reachable.
+        The product catalogue contains at least one product.
+
+    Expected:
+        GET /products returns HTTP 200.
+        All required pagination fields are present.
+        The product data is a non-empty list.
+        The per_page field is a positive integer.
+        The number of returned products does not exceed per_page.
+        Every product has a valid ID, non-empty name,
+        and positive numeric price.
+    """
 
     response = api.get("/products")
 
@@ -105,6 +137,21 @@ def test_api_products_returns_valid_json_structure(api):
 # ---------------------------------------------------------
 
 def test_api_register_does_not_expose_password(api):
+    """
+    Goal:
+        Verify that user registration does not expose
+        the user's password in the API response.
+
+    Precondition:
+        The Toolshop API is reachable.
+        A unique email is generated using new_email().
+        A strong password is generated using strong_password().
+
+    Expected:
+        The registration request returns HTTP 201.
+        The response contains valid JSON.
+        The response JSON does not contain a password field.
+    """
 
     email = new_email()
     password = strong_password()
@@ -138,6 +185,22 @@ def test_api_register_does_not_expose_password(api):
     ]
 )
 def test_api_error_responses(api, endpoint, expected_status):
+    """
+    Goal:
+        Verify that the API returns the correct HTTP 4xx
+        status codes for unauthorized and missing resources.
+
+    Precondition:
+        The Toolshop API is reachable.
+        No authentication token is supplied.
+        The test uses parametrized endpoints and their
+        corresponding expected HTTP status codes.
+
+    Expected:
+        GET /users/me returns HTTP 401.
+        GET /products/does-not-exist returns HTTP 404.
+        Each response matches its expected status code.
+    """
 
     response = api.get(endpoint)
 
@@ -153,6 +216,22 @@ def test_api_authenticated_user_can_access_profile(
     auth_headers,
     test_user
 ):
+    """
+    Goal:
+        Verify that an authenticated user can access
+        their personal profile through the Toolshop API.
+
+    Precondition:
+        The Toolshop API is reachable.
+        The test_user fixture provides a registered test account.
+        The auth_headers fixture provides a valid Bearer token
+        for that account.
+
+    Expected:
+        GET /users/me returns HTTP 200.
+        The response contains the authenticated user's profile.
+        The email in the response matches test_user["email"].
+    """
 
     response = api.get(
         "/users/me",
@@ -176,6 +255,26 @@ def test_api_authenticated_user_can_access_profile(
     ids=[case["keyword"] for case in SEARCH_CASES]
 )
 def test_api_search_returns_matching_products(api, case):
+    """
+    Goal:
+        Verify that product search returns products
+        matching the configured search keywords.
+
+    Precondition:
+        The Toolshop API is reachable.
+        Search test cases are loaded from
+        data/search_cases.json.
+        Each test case contains a keyword and the expected
+        matching text.
+
+    Expected:
+        Every search request returns HTTP 200.
+        The response contains a valid product list,
+        supporting both list and paginated JSON structures.
+        The returned product list is non-empty.
+        Every product name contains the expected matching text
+        defined in its corresponding JSON test case.
+    """
 
     response = api.get(
         "/products/search",

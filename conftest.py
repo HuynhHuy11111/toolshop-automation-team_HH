@@ -48,6 +48,9 @@ def base_url() -> str:
 def api_url() -> str:
     return _require_env("API_URL")
 
+@pytest.fixture(scope="session")
+def footer_github_url() -> str:
+    return _require_env("FOOTER_GITHUB_URL")
 
 @pytest.fixture(scope="session", autouse=True)
 def configure_playwright(playwright: Playwright):
