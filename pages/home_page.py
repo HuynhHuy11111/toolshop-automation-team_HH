@@ -70,8 +70,9 @@ class HomePage(BasePage):
                 # ==========================================
         # PAGINATION
         # ==========================================
-        self.pagination_next = page.get_by_test_id(
-            "pagination-next"
+        self.pagination_next = page.locator(
+            '[data-test="pagination-next"], '
+            'nav[aria-label="Pagination"] li.pagination-next a'
         )
 
         self.pagination_page_1 = page.locator(

@@ -1,4 +1,3 @@
-
 Feature: Buy a tool
 
   As a shopper
@@ -16,6 +15,6 @@ Feature: Buy a tool
     And the cart total equals the sum of the line prices
 
     Examples:
-      | keyword | product            | quantity |
-      | pliers  | Combination Pliers | 2        |
-      | hammer  | Claw Hammer        | 3        |
+      | keyword | product     | quantity |
+      | pliers  | Pliers      | 2        |
+      | hammer  | Claw Hammer | 3        |

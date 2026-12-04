@@ -1,0 +1,79 @@
+{
+    "bug_id": "BUG-007",
+    "title": "Product Search API returns unrelated products",
+    "queries": {
+        "PROD": {
+            "pliers": {
+                "http_status": 200,
+                "products": [
+                    "Combination Pliers",
+                    "Pliers",
+                    "Long Nose Pliers",
+                    "Slip Joint Pliers"
+                ]
+            },
+            "hammer": {
+                "http_status": 200,
+                "products": [
+                    "Claw Hammer with Shock Reduction Grip",
+                    "Hammer",
+                    "Claw Hammer",
+                    "Thor Hammer",
+                    "Claw Hammer with Fiberglass Handle",
+                    "Court Hammer"
+                ]
+            },
+            "saw": {
+                "http_status": 200,
+                "products": [
+                    "Wood Saw",
+                    "Circular Saw"
+                ]
+            },
+            "wrench": {
+                "http_status": 200,
+                "products": [
+                    "Adjustable Wrench"
+                ]
+            }
+        },
+        "BUGGY": {
+            "pliers": {
+                "http_status": 200,
+                "products": [
+                    "Combination Pliers",
+                    "Long Nose Pliers",
+                    "Pliers",
+                    "Slip Joint Pliers"
+                ]
+            },
+            "hammer": {
+                "http_status": 200,
+                "products": [
+                    "Thor Hammer",
+                    "Hammer",
+                    "Claw Hammer with Fiberglass Handle",
+                    "Court Hammer",
+                    "Claw Hammer with Shock Reduction Grip",
+                    "Claw Hammer"
+                ]
+            },
+            "saw": {
+                "http_status": 200,
+                "products": [
+                    "Wood Saw",
+                    "Circular Saw"
+                ]
+            },
+            "wrench": {
+                "http_status": 200,
+                "products": [
+                    "Adjustable Wrench",
+                    "Angled Spanner",
+                    "Phillips Screwdriver",
+                    "Circular Saw"
+                ]
+            }
+        }
+    }
+}

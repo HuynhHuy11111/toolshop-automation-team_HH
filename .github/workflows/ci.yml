@@ -1,15 +1,10 @@
 
-name: Team CI
+name: CI
 
 on:
   push:
-    branches:
-      - main
-
+    branches: [main]
   pull_request:
-    branches:
-      - main
-
   workflow_dispatch:
 
 permissions:
@@ -18,11 +13,8 @@ permissions:
 env:
   BASE_URL: http://localhost:4200
   API_URL: http://localhost:8091
-  GITHUB_API_URL: https://api.github.com
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
-  # JOB 1: PROD - run on Chromium, Firefox and WebKit
   test:
     name: test (${{ matrix.browser }})
     runs-on: ubuntu-latest
@@ -30,17 +22,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser:
-          - chromium
-          - firefox
-          - webkit
+        browser: [chromium, firefox, webkit]
 
     steps:
-      - name: Checkout source code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - name: Start Toolshop containers
+        run: docker compose -f toolshop/docker-compose.yml up -d
+
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
@@ -51,36 +41,31 @@ jobs:
       - name: Install browser
         run: playwright install --with-deps ${{ matrix.browser }}
 
-      - name: Start Toolshop PROD
+      - name: Wait for Toolshop and load seed data
         run: bash toolshop/start.sh
 
-      - name: Run all tests on PROD
+      - name: Run tests
         run: >
-          pytest
-          --browser=${{ matrix.browser }}
-          -n 2
-          --reruns 1
-          --tracing=retain-on-failure
-          --screenshot=only-on-failure
+          pytest --browser ${{ matrix.browser }}
+          -n 2 --reruns 1
+          --tracing retain-on-failure
+          --screenshot only-on-failure
           --html=report.html
           --self-contained-html
 
-      - name: Upload PROD reports and traces
+      - name: Upload report and traces
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: test-results-${{ matrix.browser }}
+          name: report-${{ matrix.browser }}
           path: |
             report.html
             test-results/
           retention-days: 7
 
-  # JOB 2: BUGGY - failures are expected
   buggy:
-    name: BUGGY regression (expected failures)
+    name: regression on BUGGY (expected to fail)
     runs-on: ubuntu-latest
-
-    # BUGGY failures must not fail the entire workflow.
     continue-on-error: true
 
     env:
@@ -88,11 +73,12 @@ jobs:
       ROUTE_PREFIX: /#
 
     steps:
-      - name: Checkout source code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
+      - name: Start Toolshop containers
+        run: docker compose -f toolshop/docker-compose.yml up -d
+
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
@@ -100,28 +86,26 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Install Chromium
+      - name: Install browser
         run: playwright install --with-deps chromium
 
-      - name: Start Toolshop BUGGY
+      - name: Wait for Toolshop and load seed data
         run: bash toolshop/start.sh
 
-      - name: Run full test suite on BUGGY
+      - name: Run the unchanged suite against BUGGY
         run: >
-          pytest
-          --browser=chromium
-          -n 2
-          --tracing=retain-on-failure
-          --screenshot=only-on-failure
-          --html=buggy-report.html
+          pytest --browser chromium -n 2
+          --tracing retain-on-failure
+          --screenshot only-on-failure
+          --html=report-buggy.html
           --self-contained-html
 
-      - name: Upload BUGGY reports and traces
+      - name: Upload BUGGY evidence
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: test-results-buggy
+          name: report-buggy
           path: |
-            buggy-report.html
+            report-buggy.html
             test-results/
           retention-days: 7
