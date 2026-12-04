@@ -17,15 +17,26 @@ pytestmark = [
 # TEST 1 - FOOTER GITHUB LINK
 # ==========================================================
 
-def test_ui_footer_github_link_opens_in_new_tab(page):
+def test_ui_footer_github_link_opens_in_new_tab(
+    page,
+    footer_github_url
+):
     """
     Goal:
-        Verify GitHub footer link opens in a new tab.
+        Verify that the GitHub footer link opens correctly
+        in a new browser tab.
+
+    Precondition:
+        The Toolshop homepage is accessible.
+        The footer_github_url fixture provides the expected
+        GitHub destination URL.
 
     Expected:
-        - GitHub link is visible.
-        - Link target is _blank.
-        - Correct GitHub URL is opened in a new tab.
+        The GitHub footer link is visible.
+        Its target attribute is "_blank".
+        Its href matches the expected GitHub URL.
+        Clicking the link opens a new tab with the correct URL.
+        The original Toolshop page remains accessible.
     """
 
     home = HomePage(page).open()
@@ -38,14 +49,14 @@ def test_ui_footer_github_link_opens_in_new_tab(page):
 
     expect(home.footer_github).to_have_attribute(
         "href",
-        "https://github.com/testsmith-io/practice-software-testing"
+        footer_github_url
     )
 
     github_page = home.open_github_in_new_tab()
 
     try:
         expect(github_page).to_have_url(
-            "https://github.com/testsmith-io/practice-software-testing"
+            footer_github_url
         )
 
         expect(home.product_names.first).to_be_visible()
@@ -61,13 +72,20 @@ def test_ui_footer_github_link_opens_in_new_tab(page):
 def test_ui_category_filter_displays_matching_products(page):
     """
     Goal:
-        Verify category filter displays matching products.
+        Verify that the Hammer category filter displays
+        only products belonging to the selected category.
+
+    Precondition:
+        The Toolshop homepage is accessible.
+        The product catalogue is loaded and contains
+        products belonging to the Hammer category.
 
     Expected:
-        - Hammer checkbox is visible.
-        - Hammer checkbox becomes checked.
-        - Product list changes after filtering.
-        - All displayed products belong to Hammer category.
+        The Hammer checkbox is visible and becomes checked.
+        The filter completion indicator is visible.
+        The displayed product list changes after filtering.
+        The resulting product list is non-empty.
+        Every displayed product name contains "hammer".
     """
 
     home = HomePage(page).open()
@@ -122,14 +140,22 @@ def test_ui_category_filter_displays_matching_products(page):
 def test_ui_pagination_next_displays_next_page(page):
     """
     Goal:
-        Verify pagination navigates to the next page.
+        Verify that pagination correctly navigates
+        from the first product page to the second page.
+
+    Precondition:
+        The Toolshop homepage is accessible.
+        The product catalogue contains more than one page.
+        The initial product list and pagination controls
+        are loaded.
 
     Expected:
-        - Page 1 is initially active.
-        - Next button is enabled.
-        - Clicking Next displays different products.
-        - Page 2 becomes active.
-        - Next button remains enabled.
+        Page 1 is initially active.
+        The Next button is enabled.
+        Clicking Next navigates to page 2.
+        Page 2 becomes active.
+        The displayed product list differs from page 1.
+        The Next button remains enabled.
     """
 
     home = HomePage(page).open()

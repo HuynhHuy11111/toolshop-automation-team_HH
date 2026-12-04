@@ -13,7 +13,7 @@ permissions:
 env:
   BASE_URL: http://localhost:4200
   API_URL: http://localhost:8091
-
+  FOOTER_GITHUB_URL: https://github.com/testsmith-io/practice-software-testing
 jobs:
   test:
     name: test (${{ matrix.browser }})

@@ -33,8 +33,17 @@ pytestmark = pytest.mark.ui
 
 def test_ui_search_hammer_filters_results(page):
     """
-    Goal: Verify search filters products by keyword.
-    Expected: All displayed products contain 'hammer'.
+    Goal:
+        Verify that product search filters products by keyword.
+
+    Precondition:
+        The Toolshop homepage is accessible and the catalogue
+        contains products matching "hammer".
+
+    Expected:
+        The search completion indicator is visible,
+        the search caption contains "hammer",
+        and every displayed product name contains "hammer".
     """
 
     home = HomePage(page).open().search("hammer")
@@ -58,8 +67,16 @@ def test_ui_search_hammer_filters_results(page):
 
 def test_ui_product_details_display_correct_information(page):
     """
-    Goal: Verify product details are displayed.
-    Expected: Product name, price and add-to-cart button are visible.
+    Goal:
+        Verify that product details display correct information.
+
+    Precondition:
+        The Toolshop homepage is accessible and the product
+        "Claw Hammer" exists in the catalogue.
+
+    Expected:
+        The product name, non-empty price,
+        and enabled Add to Cart button are visible.
     """
 
     product = (
@@ -82,8 +99,17 @@ def test_ui_product_details_display_correct_information(page):
 
 def test_ui_product_quantity_can_be_changed(page):
     """
-    Goal: Verify the product quantity can be changed.
-    Expected: Quantity field accepts the value 2.
+    Goal:
+        Verify that the product quantity can be changed.
+
+    Precondition:
+        The Toolshop homepage is accessible and the product
+        "Claw Hammer" exists with an accessible details page.
+
+    Expected:
+        The quantity field is visible,
+        accepts the value 2,
+        and retains the updated quantity.
     """
 
     product = (
@@ -105,14 +131,17 @@ def test_ui_product_quantity_can_be_changed(page):
 
 def test_ui_price_slider_filters_products_by_maximum_price(page):
     """
-    Goal: Verify maximum price slider filters products correctly.
+    Goal:
+        Verify that the maximum price slider filters products correctly.
 
-    Precondition: Initial product list contains products above $20.
+    Precondition:
+        The initial product catalogue contains products
+        with prices above $20.
 
     Expected:
-    - Maximum price slider changes to 20.
-    - Products exceeding $20 are excluded.
-    - All displayed products have prices <= $20.
+        - Maximum price slider changes to 20.
+        - Products exceeding $20 are excluded.
+        - All displayed products have prices <= $20.
     """
 
     home = HomePage(page).open()
@@ -195,8 +224,18 @@ def test_ui_price_slider_filters_products_by_maximum_price(page):
 
 def test_ui_cart_displays_added_product(page):
     """
-    Goal: Verify the cart displays an added product.
-    Expected: Claw Hammer and cart total are visible.
+    Goal:
+        Verify that the shopping cart displays an added product.
+
+    Precondition:
+        The Toolshop homepage is accessible,
+        the product "Claw Hammer" exists,
+        and the product can be added to the cart.
+
+    Expected:
+        Adding quantity 2 displays a success message,
+        updates the cart quantity to 2,
+        and displays Claw Hammer and the cart total.
     """
 
     product = (
@@ -228,9 +267,15 @@ def test_ui_cart_displays_added_product(page):
 
 def test_ui_authenticated_user_can_open_account(logged_in_page):
     """
-    Goal: Verify an authenticated user can access the account page.
-    Precondition: logged_in_page uses saved storage_state.
-    Expected: My account title and QA Bot user menu are visible.
+    Goal:
+        Verify that an authenticated user can access the account page.
+
+    Precondition:
+        The logged_in_page fixture provides an authenticated session
+        using the saved browser storage_state.
+
+    Expected:
+        The My account title and QA Bot user menu are visible.
     """
 
     account = AccountPage(logged_in_page).open()
@@ -246,8 +291,17 @@ def test_ui_authenticated_user_can_open_account(logged_in_page):
 
 def test_ui_contact_form_fields_are_available(page):
     """
-    Goal: Verify all contact form fields are available.
-    Expected: Fields are visible and can accept user input.
+    Goal:
+        Verify that all required contact form fields are available.
+
+    Precondition:
+        The Toolshop contact page is accessible
+        and the contact form is available.
+
+    Expected:
+        First name, last name, email, subject, message,
+        and submit button are visible.
+        The tested input fields accept and retain entered values.
     """
 
     contact = ContactPage(page).open()
@@ -282,9 +336,18 @@ def test_ui_contact_form_fields_are_available(page):
 @pytest.mark.regression
 def test_ui_contact_form_can_attach_txt_file(page, tmp_path):
     """
-    Goal: Verify a TXT file can be attached to the contact form.
-    Precondition: Contact form supports TXT file attachments.
-    Expected: The selected file is available in the attachment input.
+    Goal:
+        Verify that a TXT file can be attached to the contact form.
+
+    Precondition:
+        The Toolshop contact page is accessible,
+        the form supports TXT file attachments,
+        and the tmp_path fixture provides a temporary directory.
+
+    Expected:
+        The attachment input accepts the TXT file,
+        exactly one file is selected,
+        and the selected filename is "sample.txt".
     """
 
     contact = ContactPage(page).open()
