@@ -13,13 +13,13 @@ pytestmark = pytest.mark.ui
 @pytest.mark.smoke
 def test_cart_line_price_equals_unit_price_times_quantity(page):
     """Goal: verify that the cart calculates each line price correctly.
-    Precondition: the product "Combination Pliers" is available.
+    Precondition: the product "Pliers" is available.
     Expected: when quantity is 2, line price equals unit price multiplied by 2."""
 
     product = (
         HomePage(page)
         .open()
-        .open_product("Combination Pliers")
+        .open_product("Pliers")
     )
 
     unit_price = product.price()
@@ -31,7 +31,7 @@ def test_cart_line_price_equals_unit_price_times_quantity(page):
     cart = product.go_to_cart()
 
     expect(cart.product_titles).to_contain_text(
-        "Combination Pliers"
+        "Pliers"
     )
 
     line_totals = cart.line_totals()
